@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Resultados en vivo | Paradigmas y Lenguajes de Programación</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <p class="course-badge">Paradigmas y Lenguajes de Programación</p>
+      <div class="header-meta">
+        <div id="live-indicator" class="live-pill" data-state="live">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span id="live-text">Conectando en vivo…</span>
+        </div>
+        <div class="total-pill">
+          <span>Total:</span>
+          <span id="total-votes" class="total-count">0 votos</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="panel-main">
+      <section class="question-block">
+        <h1 id="question-heading" class="question-title">
+          ¿Qué paradigma de programación predomina en tu proyecto?
+        </h1>
+        <p class="question-subtitle">
+          Los resultados se actualizan automáticamente en tiempo real a medida que ingresan los votos.
+        </p>
+      </section>
+
+      <div id="panel-error" class="status-banner" data-tone="error" role="alert" hidden></div>
+
+      <div class="panel-grid">
+        <section class="card">
+          <h2 id="results-heading" class="visually-hidden">Resultados de la votación</h2>
+          <ul role="list" class="results-list">
+          <li class="result-item" data-option="A">
+            <div class="result-header">
+              <div class="result-label-group">
+                <span class="option-badge" aria-hidden="true">A</span>
+                <span id="label-A" class="result-name">Paradigma Imperativo</span>
+              </div>
+              <div class="result-stats">
+                <span id="votes-A" class="result-votes">0 votos</span>
+                <span id="percent-A" class="result-percent">0%</span>
+              </div>
+            </div>
+            <div
+              id="progress-A"
+              class="bar-track"
+              role="progressbar"
+              aria-labelledby="label-A"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="0"
+            >
+              <div id="bar-A" class="bar-fill"></div>
+            </div>
+          </li>
+
+          <li class="result-item" data-option="B">
+            <div class="result-header">
+              <div class="result-label-group">
+                <span class="option-badge" aria-hidden="true">B</span>
+                <span id="label-B" class="result-name">Paradigma Orientado a Objetos</span>
+              </div>
+              <div class="result-stats">
+                <span id="votes-B" class="result-votes">0 votos</span>
+                <span id="percent-B" class="result-percent">0%</span>
+              </div>
+            </div>
+            <div
+              id="progress-B"
+              class="bar-track"
+              role="progressbar"
+              aria-labelledby="label-B"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="0"
+            >
+              <div id="bar-B" class="bar-fill"></div>
+            </div>
+          </li>
+
+          <li class="result-item" data-option="C">
+            <div class="result-header">
+              <div class="result-label-group">
+                <span class="option-badge" aria-hidden="true">C</span>
+                <span id="label-C" class="result-name">Paradigma Funcional</span>
+              </div>
+              <div class="result-stats">
+                <span id="votes-C" class="result-votes">0 votos</span>
+                <span id="percent-C" class="result-percent">0%</span>
+              </div>
+            </div>
+            <div
+              id="progress-C"
+              class="bar-track"
+              role="progressbar"
+              aria-labelledby="label-C"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="0"
+            >
+              <div id="bar-C" class="bar-fill"></div>
+            </div>
+          </li>
+
+          <li class="result-item" data-option="D">
+            <div class="result-header">
+              <div class="result-label-group">
+                <span class="option-badge" aria-hidden="true">D</span>
+                <span id="label-D" class="result-name">Paradigma Declarativo / Lógico</span>
+              </div>
+              <div class="result-stats">
+                <span id="votes-D" class="result-votes">0 votos</span>
+                <span id="percent-D" class="result-percent">0%</span>
+              </div>
+            </div>
+            <div
+              id="progress-D"
+              class="bar-track"
+              role="progressbar"
+              aria-labelledby="label-D"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="0"
+            >
+              <div id="bar-D" class="bar-fill"></div>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <aside class="card qr-card" aria-labelledby="qr-heading">
+        <h2 id="qr-heading" class="qr-title">Escaneá para votar</h2>
+        <p class="qr-instruction">
+          Apuntá la cámara de tu celular al código QR para ingresar a la votación.
+        </p>
+        <div
+          id="qrcode"
+          class="qr-frame"
+          role="img"
+          aria-label="Código QR de acceso a la página de votación"
+        ></div>
+        <a
+          id="vote-link"
+          class="qr-url"
+          href="https://extraordinary-pika-2b77c0.netlify.app/"
+          target="_blank"
+          rel="noopener"
+        >
+          https://extraordinary-pika-2b77c0.netlify.app/
+        </a>
+      </aside>
+      </div>
+    </main>
+
+    <footer class="app-footer">
+      Cátedra de Paradigmas y Lenguajes de Programación · Votación en tiempo real con Firebase Firestore
+    </footer>
+  </div>
+
+  <!-- qrcode.js vía CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <!-- Firebase SDK modular v13 vía CDN -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import { getFirestore, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAh9Y5yN-5V5MFrPexoDBU9VV2y9r4uv_8",
+      authDomain: "votacion-pylp.firebaseapp.com",
+      projectId: "votacion-pylp",
+      storageBucket: "votacion-pylp.firebasestorage.app",
+      messagingSenderId: "4737439803",
+      appId: "1:4737439803:web:05d89f59cb0212de3ae41e"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const OPTIONS = ["A", "B", "C", "D"];
+
+    const totalVotesEl = document.getElementById("total-votes");
+    const liveIndicatorEl = document.getElementById("live-indicator");
+    const liveTextEl = document.getElementById("live-text");
+    const panelErrorEl = document.getElementById("panel-error");
+    const qrContainerEl = document.getElementById("qrcode");
+    const voteLinkEl = document.getElementById("vote-link");
+
+    // 1. Generar código QR apuntando al enlace de votación
+    const voteUrl = "https://extraordinary-pika-2b77c0.netlify.app/";
+    voteLinkEl.href = voteUrl;
+    voteLinkEl.textContent = voteUrl;
+
+    if (typeof window.QRCode === "function") {
+      new window.QRCode(qrContainerEl, {
+        text: voteUrl,
+        width: 200,
+        height: 200,
+        colorDark: "#0f172a",
+        colorLight: "#ffffff",
+        correctLevel: window.QRCode.CorrectLevel.M
+      });
+    } else {
+      qrContainerEl.textContent = "No se pudo cargar qrcode.js";
+    }
+
+    // 2. Función auxiliar para actualizar las barras y contadores en pantalla
+    function formatVotes(count) {
+      return `${count} ${count === 1 ? "voto" : "votos"}`;
+    }
+
+    function renderResults(data = {}) {
+      const counts = {};
+      let total = 0;
+
+      for (const key of OPTIONS) {
+        const value = Math.max(0, Number(data[key]) || 0);
+        counts[key] = value;
+        total += value;
+      }
+
+      const maxVotes = Math.max(...Object.values(counts));
+      totalVotesEl.textContent = formatVotes(total);
+
+      for (const key of OPTIONS) {
+        const count = counts[key];
+        const rawPercent = total > 0 ? (count / total) * 100 : 0;
+        const displayPercent = Math.round(rawPercent);
+
+        const itemEl = document.querySelector(`.result-item[data-option="${key}"]`);
+        const votesEl = document.getElementById(`votes-${key}`);
+        const percentEl = document.getElementById(`percent-${key}`);
+        const progressEl = document.getElementById(`progress-${key}`);
+        const barEl = document.getElementById(`bar-${key}`);
+
+        votesEl.textContent = formatVotes(count);
+        percentEl.textContent = `${displayPercent}%`;
+        progressEl.setAttribute("aria-valuenow", String(displayPercent));
+        barEl.style.setProperty("--bar-width", `${rawPercent.toFixed(2)}%`);
+
+        itemEl.classList.toggle("is-leading", total > 0 && count === maxVotes && count > 0);
+      }
+    }
+
+    // 3. Escuchar en tiempo real el documento encuestas/pregunta_actual
+    const encuestaRef = doc(db, "encuestas", "pregunta_actual");
+
+    onSnapshot(
+      encuestaRef,
+      (docSnap) => {
+        panelErrorEl.hidden = true;
+        liveIndicatorEl.dataset.state = "live";
+        liveTextEl.textContent = "En vivo";
+        renderResults(docSnap.exists() ? docSnap.data() : {});
+      },
+      (error) => {
+        console.error("Error escuchando Firestore:", error);
+        liveIndicatorEl.dataset.state = "error";
+        liveTextEl.textContent = "Sin conexión";
+        panelErrorEl.textContent =
+          "No se pudo conectar con Firestore. Verificá las reglas de seguridad o tu conexión a internet.";
+        panelErrorEl.hidden = false;
+      }
+    );
+  </script>
+</body>
+</html>

@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Votar | Paradigmas y Lenguajes de Programación</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <div class="app-shell app-shell--mobile">
+    <header class="app-header">
+      <p class="course-badge">Paradigmas y Lenguajes de Programación</p>
+    </header>
+
+    <main class="vote-main">
+      <section class="card question-block">
+        <h1 id="vote-question-heading" class="question-title">
+          ¿Qué paradigma de programación predomina en el proyecto?
+        </h1>
+        <p class="question-subtitle">
+          Tocá una opción para enviar tu respuesta anónima.
+        </p>
+      </section>
+
+      <div id="status-banner" class="status-banner" data-tone="info" role="status">
+        Preparando votación…
+      </div>
+
+      <div id="error-banner" class="status-banner" data-tone="error" role="alert" hidden></div>
+
+      <ul role="list" class="vote-list" aria-label="Opciones de votación">
+        <li>
+          <button type="button" class="vote-btn" data-option="A" aria-pressed="false" disabled>
+            <span class="option-badge" aria-hidden="true">A</span>
+            <span class="vote-btn-text">
+              <span class="vote-btn-title">Paradigma Imperativo</span>
+              <span class="vote-btn-tag">Opción A</span>
+            </span>
+          </button>
+        </li>
+
+        <li>
+          <button type="button" class="vote-btn" data-option="B" aria-pressed="false" disabled>
+            <span class="option-badge" aria-hidden="true">B</span>
+            <span class="vote-btn-text">
+              <span class="vote-btn-title">Paradigma Orientado a Objetos</span>
+              <span class="vote-btn-tag">Opción B</span>
+            </span>
+          </button>
+        </li>
+
+        <li>
+          <button type="button" class="vote-btn" data-option="C" aria-pressed="false" disabled>
+            <span class="option-badge" aria-hidden="true">C</span>
+            <span class="vote-btn-text">
+              <span class="vote-btn-title">Paradigma Funcional</span>
+              <span class="vote-btn-tag">Opción C</span>
+            </span>
+          </button>
+        </li>
+
+        <li>
+          <button type="button" class="vote-btn" data-option="D" aria-pressed="false" disabled>
+            <span class="option-badge" aria-hidden="true">D</span>
+            <span class="vote-btn-text">
+              <span class="vote-btn-title">Paradigma Declarativo / Lógico</span>
+              <span class="vote-btn-tag">Opción D</span>
+            </span>
+          </button>
+        </li>
+      </ul>
+    </main>
+
+    <footer class="app-footer">
+      Un voto por dispositivo · Sesión anónima
+    </footer>
+  </div>
+
+  <!-- Firebase SDK modular v13 vía CDN -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      writeBatch,
+      increment,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAh9Y5yN-5V5MFrPexoDBU9VV2y9r4uv_8",
+      authDomain: "votacion-pylp.firebaseapp.com",
+      projectId: "votacion-pylp",
+      storageBucket: "votacion-pylp.firebasestorage.app",
+      messagingSenderId: "4737439803",
+      appId: "1:4737439803:web:05d89f59cb0212de3ae41e"
+    };
+
+    const OPTION_LABELS = {
+      A: "Paradigma Imperativo",
+      B: "Paradigma Orientado a Objetos",
+      C: "Paradigma Funcional",
+      D: "Paradigma Declarativo / Lógico"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const voteButtons = Array.from(document.querySelectorAll(".vote-btn"));
+    const statusBannerEl = document.getElementById("status-banner");
+    const errorBannerEl = document.getElementById("error-banner");
+
+    let currentUid = null;
+    let isSubmitting = false;
+    let hasVoted = false;
+
+    function setStatus(message, tone = "info") {
+      statusBannerEl.dataset.tone = tone;
+      statusBannerEl.textContent = message;
+      statusBannerEl.hidden = false;
+    }
+
+    function setError(message) {
+      errorBannerEl.textContent = message;
+      errorBannerEl.hidden = false;
+    }
+
+    function clearError() {
+      errorBannerEl.hidden = true;
+      errorBannerEl.textContent = "";
+    }
+
+    function setButtonsDisabled(disabled) {
+      for (const btn of voteButtons) {
+        btn.disabled = disabled;
+      }
+    }
+
+    function lockVotedUI(opcion, message = "¡Voto registrado con éxito!") {
+      hasVoted = true;
+      setButtonsDisabled(true);
+
+      for (const btn of voteButtons) {
+        const isChosen = btn.dataset.option === opcion;
+        btn.classList.toggle("is-selected", isChosen);
+        btn.setAttribute("aria-pressed", String(isChosen));
+      }
+
+      const label = OPTION_LABELS[opcion];
+      setStatus(label ? `${message} Elegiste: ${opcion} (${label}).` : message, "success");
+    }
+
+    async function initSession() {
+      try {
+        await auth.authStateReady();
+        const user = auth.currentUser ?? (await signInAnonymously(auth)).user;
+        currentUid = user.uid;
+
+        // Verificar si este UID ya emitió un voto previamente
+        const votoRef = doc(db, "votos", currentUid);
+        const votoSnap = await getDoc(votoRef);
+
+        if (votoSnap.exists()) {
+          lockVotedUI(votoSnap.data().opcion, "¡Voto registrado con éxito!");
+          return;
+        }
+
+        setButtonsDisabled(false);
+        setStatus("Listo para votar. Seleccioná tu opción.", "info");
+      } catch (error) {
+        console.error("Error al iniciar sesión anónima:", error);
+        statusBannerEl.hidden = true;
+        setError(
+          "No se pudo iniciar la sesión de votación. Verificá que el inicio de sesión anónimo esté habilitado en Firebase Authentication."
+        );
+      }
+    }
+
+    async function submitVote(opcion) {
+      if (!currentUid || isSubmitting || hasVoted || !OPTION_LABELS[opcion]) {
+        return;
+      }
+
+      isSubmitting = true;
+      clearError();
+      setButtonsDisabled(true);
+      setStatus("Registrando tu voto…", "info");
+
+      const encuestaRef = doc(db, "encuestas", "pregunta_actual");
+      const votoRef = doc(db, "votos", currentUid);
+
+      try {
+        // Doble verificación antes de escribir para prevenir duplicados entre pestañas
+        const existingVote = await getDoc(votoRef);
+        if (existingVote.exists()) {
+          lockVotedUI(existingVote.data().opcion, "¡Voto registrado con éxito!");
+          return;
+        }
+
+        // Escritura atómica: incrementa el contador en encuestas/pregunta_actual
+        // y guarda el voto en votos/{uid}
+        const batch = writeBatch(db);
+        batch.set(
+          encuestaRef,
+          { [opcion]: increment(1) },
+          { merge: true }
+        );
+        batch.set(votoRef, {
+          opcion,
+          timestamp: serverTimestamp()
+        });
+
+        await batch.commit();
+        lockVotedUI(opcion, "¡Voto registrado con éxito!");
+      } catch (error) {
+        console.error("Error al registrar el voto:", error);
+        setButtonsDisabled(false);
+        setStatus("Intentá nuevamente seleccionar tu opción.", "info");
+        setError(
+          "Ocurrió un error al guardar tu voto. Comprobá tu conexión o las reglas de seguridad de Firestore."
+        );
+      } finally {
+        isSubmitting = false;
+      }
+    }
+
+    for (const btn of voteButtons) {
+      btn.addEventListener("click", () => {
+        submitVote(btn.dataset.option);
+      });
+    }
+
+    initSession();
+  </script>
+</body>
+
+</html>
